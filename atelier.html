@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-site Excel - Atelier</title>
+  <style>
+    :root {
+      --bleu: #1f5f8b;
+      --bleu-clair: #eaf4fb;
+      --vert: #2e8b57;
+      --orange: #f39c12;
+      --rouge: #c0392b;
+      --gris: #5f6b76;
+      --fond: #f5f7fa;
+      --blanc: #ffffff;
+      --bordure: #d9e1e8;
+      --ombre: 0 10px 25px rgba(0,0,0,0.08);
+      --rayon: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fond);
+      color: #1f2933;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--bleu), #2d7fb8);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--ombre);
+    }
+
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; font-size: 1.05rem; }
+
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .panel {
+      background: var(--blanc);
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 22px;
+      margin-bottom: 22px;
+      border: 1px solid var(--bordure);
+    }
+
+    .small-btn, .action-btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .small-btn:hover, .action-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.96;
+    }
+
+    .small-btn {
+      background: #edf3f8;
+      color: var(--bleu);
+      padding: 10px 14px;
+      border: 1px solid #d3e1ec;
+      font-weight: bold;
+    }
+
+    .action-btn {
+      background: var(--bleu);
+      color: white;
+      padding: 12px 16px;
+      font-weight: bold;
+    }
+
+    .small-btn[disabled], .action-btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    h2 { color: var(--bleu); margin-top: 0; }
+
+    .consigne {
+      background: #f8fbfd;
+      border-left: 6px solid var(--bleu);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sidebar {
+      grid-column: 1;
+      position: sticky;
+      top: 18px;
+    }
+
+    .excel-zone {
+      grid-column: 2;
+      min-width: 0;
+    }
+
+    .excel-box {
+      background: #eef5ee;
+      border: 1px solid #d3e1d3;
+      border-radius: 16px;
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .formula-bar {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .name-box, .fx-box {
+      background: white;
+      border: 1px solid #cfd8dc;
+      border-radius: 8px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-weight: bold;
+    }
+
+    .sheet {
+      display: grid;
+      grid-template-columns: 48px repeat(8, 74px);
+      gap: 2px;
+      width: max-content;
+      user-select: none;
+    }
+
+    .corner, .col-header, .row-header, .cell {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid #d9dee2;
+      background: white;
+      font-size: 0.95rem;
+    }
+
+    .corner, .col-header, .row-header {
+      background: #e7ecef;
+      font-weight: bold;
+    }
+
+    .col-header, .row-header { cursor: pointer; }
+
+    .cell {
+      position: relative;
+      cursor: pointer;
+      padding: 4px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .cell.selected {
+      background: #d7f0de;
+      outline: 3px solid var(--vert);
+      z-index: 1;
+    }
+
+    .cell.anchor { box-shadow: inset 0 0 0 3px #1e6b45; }
+    .cell.highlight { background: #fff4d8; outline: 3px solid var(--orange); }
+    .cell.wrong { background: #fde8e6; outline: 3px solid var(--rouge); }
+    .cell.drag-preview { background: #e8f7ec; outline: 3px dashed #166534; }
+
+    .cell.block-origin::after {
+      content: '↕';
+      position: absolute;
+      top: 3px;
+      right: 6px;
+      font-size: 0.8rem;
+      color: var(--vert);
+      font-weight: bold;
+    }
+
+    .cell.block-target::after {
+      content: '⬇';
+      position: absolute;
+      top: 3px;
+      right: 6px;
+      font-size: 0.8rem;
+      color: var(--orange);
+      font-weight: bold;
+    }
+
+    .side-card {
+      border: 1px solid var(--bordure);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fbfcfe;
+    }
+
+    .mission-card {
+      background: #ffffff;
+      color: #1f2933;
+      border: 2px solid #1f5f8b;
+      box-shadow: 0 6px 14px rgba(31,95,139,0.1);
+    }
+
+    .mission-badge {
+      background: #1f5f8b;
+      color: #ffffff;
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .task-title {
+      font-size: 1.05rem;
+      color: var(--bleu);
+      margin: 0 0 8px;
+    }
+
+    #taskText {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 0;
+      color: #1f2933;
+    }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: bold;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      background: #f3f6f9;
+      border: 1px solid var(--bordure);
+    }
+
+    .status.ok { background: #e6f5ea; color: #1f6a3d; border-color: #b8dec4; }
+    .status.bad { background: #fdecec; color: #a93226; border-color: #f0c7c2; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: white;
+      border: 1px solid var(--bordure);
+      border-radius: 999px;
+      padding: 7px 11px;
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: inline-block;
+      border: 1px solid #c9c9c9;
+    }
+
+    .dot.green { background: #d7f0de; }
+    .dot.orange { background: #fff4d8; }
+    .dot.gray { background: #e7ecef; }
+
+    footer {
+      text-align: center;
+      color: var(--gris);
+      padding: 18px;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar, .excel-zone { grid-column: 1; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Excel - Atelier interactif</h1>
+    <p>Manipulation des sélections dans une grille</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="action-row" style="margin-top:0;margin-bottom:16px;">
+        <a class="small-btn" href="index.html">← Retour à l'accueil</a>
+      </div>
+
+      <h2>Atelier interactif : manipulation des sélections</h2>
+
+      <div class="consigne">
+        Lisez la mission affichée à gauche, puis réalisez l'action dans la grille à droite.
+        Cliquez sur <strong>Vérifier</strong> pour valider.
+        La mission suivante reste bloquée tant que la mission en cours n'est pas réussie.
+      </div>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="side-card mission-card">
+            <div class="mission-badge">Mission <span id="taskNumber">1</span> / <span id="taskTotal">7</span></div>
+            <p class="task-title">Action à réaliser</p>
+            <p id="taskText">Cliquez sur la cellule C3.</p>
+          </div>
+
+          <div class="side-card">
+            <strong>Mode actuel :</strong>
+            <div id="modeText" style="margin-top:8px;color:var(--gris);">Clic simple</div>
+          </div>
+
+          <div class="side-card">
+            <strong>Aides simulation :</strong>
+            <div class="action-row">
+              <button class="small-btn" onclick="setSimMode('normal')">Clic simple</button>
+              <button class="small-btn" onclick="setSimMode('ctrl')">Ctrl + clic</button>
+              <button class="small-btn" onclick="setSimMode('shift')">Shift + clic</button>
+            </div>
+            <p style="margin:10px 0 0;color:var(--gris);font-size:0.92rem;">
+              Mission 7 : sélectionnez d'abord le bloc B6:C7, puis cliquez-glissez ce bloc jusqu'à E2:F3, comme dans Excel.
+            </p>
+          </div>
+
+          <div class="action-row">
+            <button class="action-btn" onclick="checkTask()">Vérifier</button>
+            <button class="small-btn" onclick="showMoveHelp()">Aide déplacement</button>
+            <button class="small-btn" onclick="resetGrid()">Réinitialiser</button>
+            <button id="nextTaskBtn" class="small-btn" onclick="nextTask()">Mission suivante</button>
+          </div>
+
+          <div id="statusBox" class="status" style="margin-top:12px;">Prêt à commencer.</div>
+
+          <div class="legend">
+            <span><i class="dot green"></i> Sélection</span>
+            <span><i class="dot orange"></i> Cible</span>
+            <span><i class="dot gray"></i> En-têtes</span>
+          </div>
+        </aside>
+
+        <div class="excel-zone">
+          <div id="topFeedback" class="status" style="display:none; margin:0 0 12px 0;">Bonne réponse.</div>
+
+          <div id="endChoice" class="panel" style="display:none; margin:12px 0 12px 0; padding:16px; border:2px solid #1f5f8b;">
+            <p style="margin:0 0 12px 0; font-weight:bold; color:#1f5f8b;">
+              Bravo, vous avez terminé la mission 7. Voulez-vous recommencer l'atelier ou aller au quiz ?
+            </p>
+            <div class="action-row" style="margin-top:0;">
+              <button class="small-btn" onclick="restartWorkshop()">Recommencer l'atelier</button>
+              <a class="action-btn" href="quizz.html">Aller au quiz</a>
+            </div>
+          </div>
+
+          <div class="excel-box">
+            <div class="formula-bar">
+              <div class="name-box" id="nameBox">A1</div>
+              <div class="fx-box">Barre de formule</div>
+            </div>
+            <div id="sheet" class="sheet"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Mini-site d'entraînement Excel - Sélection des cellules et déplacements
+  </footer>
+
+  <script>
+    const cols = ['A','B','C','D','E','F','G','H'];
+    const rows = [1,2,3,4,5,6,7,8];
+    const sheet = document.getElementById('sheet');
+    const nameBox = document.getElementById('nameBox');
+    const statusBox = document.getElementById('statusBox');
+    const modeText = document.getElementById('modeText');
+    const topFeedback = document.getElementById('topFeedback');
+    const nextTaskBtn = document.getElementById('nextTaskBtn');
+
+    let simMode = 'normal';
+    let selectedCells = new Set();
+    let anchorCell = null;
+    let currentTaskIndex = 0;
+    let isMouseDown = false;
+    let keyboardCtrl = false;
+    let keyboardShift = false;
+    let lastHeaderSelection = null;
+    let cellContents = {};
+    let isBlockDragging = false;
+    let dragSourceCells = [];
+    let dragPreviewCells = [];
+    let taskValidated = false;
+
+    const tasks = [
+      { type: 'single', text: '', expected: [] },
+      { type: 'range', text: '', expected: [] },
+      { type: 'ctrl', text: '', expected: [], forcedMode: 'ctrl' },
+      { type: 'shift', text: '', expected: [], forcedMode: 'shift' },
+      { type: 'row', text: '', expected: [] },
+      { type: 'col', text: '', expected: [] },
+      {
+        type: 'move-block',
+        text: 'Comme dans Excel : sélectionnez le bloc B6:C7, puis faites-le glisser directement vers E2:F3.',
+        source: ['B6','C6','B7','C7'],
+        target: ['E2','F2','E3','F3'],
+        expected: ['E2','F2','E3','F3']
+      }
+    ];
+
+    function randomCell() {
+      const col = cols[Math.floor(Math.random() * cols.length)];
+      const row = rows[Math.floor(Math.random() * rows.length)];
+      return col + row;
+    }
+
+    function rangeCells(start, end) {
+      const startCol = cols.indexOf(start.charAt(0));
+      const startRow = Number(start.slice(1));
+      const endCol = cols.indexOf(end.charAt(0));
+      const endRow = Number(end.slice(1));
+      const minCol = Math.min(startCol, endCol);
+      const maxCol = Math.max(startCol, endCol);
+      const minRow = Math.min(startRow, endRow);
+      const maxRow = Math.max(startRow, endRow);
+      const out = [];
+      for (let r = minRow; r <= maxRow; r++) {
+        for (let c = minCol; c <= maxCol; c++) {
+          out.push(cols[c] + r);
+        }
+      }
+      return out;
+    }
+
+    function rowCells(row) { return cols.map(col => col + row); }
+    function colCells(col) { return rows.map(row => col + row); }
+
+    function setSimMode(mode) {
+      simMode = mode;
+      const labels = { normal: 'Clic simple', ctrl: 'Ctrl + clic', shift: 'Shift + clic' };
+      modeText.textContent = labels[mode] || 'Clic simple';
+    }
+
+    function getEffectiveMode() {
+      if (keyboardCtrl) return 'ctrl';
+      if (keyboardShift) return 'shift';
+      return simMode;
+    }
+
+    function setupTaskContents() {
+      cellContents = {};
+      if (tasks[currentTaskIndex].type === 'move-block') {
+        cellContents = { B6: 'Nom', C6: 'Ville', B7: 'Lina', C7: 'Lyon' };
+      }
+    }
+
+    function buildSheet() {
+      sheet.innerHTML = '';
+      const corner = document.createElement('div');
+      corner.className = 'corner';
+      sheet.appendChild(corner);
+
+      cols.forEach(col => {
+        const div = document.createElement('div');
+        div.className = 'col-header';
+        div.textContent = col;
+        div.addEventListener('click', () => selectColumn(col));
+        sheet.appendChild(div);
+      });
+
+      rows.forEach(row => {
+        const rowHeader = document.createElement('div');
+        rowHeader.className = 'row-header';
+        rowHeader.textContent = row;
+        rowHeader.addEventListener('click', () => selectRow(row));
+        sheet.appendChild(rowHeader);
+
+        cols.forEach(col => {
+          const ref = col + row;
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.ref = ref;
+          cell.innerHTML = '<span></span>';
+          cell.addEventListener('mousedown', e => {
+            e.preventDefault();
+            isMouseDown = true;
+            startCellInteraction(ref);
+          });
+          cell.addEventListener('mouseenter', () => {
+            if (isMouseDown) dragOverCell(ref);
+          });
+          cell.addEventListener('click', e => e.preventDefault());
+          sheet.appendChild(cell);
+        });
+      });
+
+      refreshCellTexts();
+    }
+
+    function refreshCellTexts() {
+      document.querySelectorAll('.cell').forEach(cell => {
+        const ref = cell.dataset.ref;
+        cell.querySelector('span').textContent = cellContents[ref] || '';
+      });
+    }
+
+    function startCellInteraction(ref) {
+      const task = tasks[currentTaskIndex];
+      nameBox.textContent = ref;
+
+      if (task.type === 'move-block') {
+        const sourceSet = new Set(task.source);
+        if (sameSelection(selectedCells, sourceSet) && selectedCells.has(ref)) {
+          isBlockDragging = true;
+          dragSourceCells = Array.from(selectedCells);
+          dragPreviewCells = [];
+          status('Glissez maintenant le bloc vers E2:F3, puis relâchez la souris.', true);
+          applySelectionStyles();
+          return;
+        }
+        anchorCell = ref;
+        selectedCells = new Set([ref]);
+        lastHeaderSelection = null;
+        applySelectionStyles();
+        return;
+      }
+
+      const mode = getEffectiveMode();
+      if (mode === 'ctrl') {
+        selectedCells.add(ref);
+        if (!anchorCell) anchorCell = ref;
+      } else if (mode === 'shift') {
+        if (!anchorCell) {
+          anchorCell = ref;
+          selectedCells = new Set([ref]);
+        } else {
+          selectedCells = new Set(rangeCells(anchorCell, ref));
+        }
+      } else {
+        anchorCell = ref;
+        selectedCells = new Set([ref]);
+      }
+      lastHeaderSelection = null;
+      applySelectionStyles();
+    }
+
+    function dragOverCell(ref) {
+      const task = tasks[currentTaskIndex];
+      nameBox.textContent = ref;
+
+      if (task.type === 'move-block') {
+        if (isBlockDragging) {
+          dragPreviewCells = buildBlockFromTopLeft(ref, 2, 2);
+          applySelectionStyles();
+        } else if (anchorCell) {
+          selectedCells = new Set(rangeCells(anchorCell, ref));
+          applySelectionStyles();
+        }
+        return;
+      }
+
+      const mode = getEffectiveMode();
+      if (mode === 'normal') {
+        if (anchorCell) selectedCells = new Set(rangeCells(anchorCell, ref));
+      } else if (mode === 'shift') {
+        if (!anchorCell) {
+          anchorCell = ref;
+          selectedCells = new Set([ref]);
+        } else {
+          selectedCells = new Set(rangeCells(anchorCell, ref));
+        }
+      } else if (mode === 'ctrl') {
+        selectedCells.add(ref);
+      }
+      lastHeaderSelection = null;
+      applySelectionStyles();
+    }
+
+    function buildBlockFromTopLeft(startRef, width, height) {
+      const startCol = cols.indexOf(startRef.charAt(0));
+      const startRow = Number(startRef.slice(1));
+      const out = [];
+      for (let r = 0; r < height; r++) {
+        for (let c = 0; c < width; c++) {
+          const colIndex = startCol + c;
+          const rowNum = startRow + r;
+          if (colIndex < 0 || colIndex >= cols.length || rowNum < 1 || rowNum > rows.length) return [];
+          out.push(cols[colIndex] + rowNum);
+        }
+      }
+      return out;
+    }
+
+    function finishBlockDrag(targetRef) {
+      const targetCells = buildBlockFromTopLeft(targetRef, 2, 2);
+      if (!targetCells.length) {
+        status('Le bloc sort de la grille.', false);
+        isBlockDragging = false;
+        dragSourceCells = [];
+        dragPreviewCells = [];
+        applySelectionStyles();
+        return;
+      }
+
+      const old = { ...cellContents };
+      const fresh = { ...cellContents };
+      dragSourceCells.forEach(src => delete fresh[src]);
+      dragSourceCells.forEach((src, i) => {
+        fresh[targetCells[i]] = old[src] || '';
+      });
+
+      cellContents = fresh;
+      selectedCells = new Set(targetCells);
+      anchorCell = targetCells[0];
+      isBlockDragging = false;
+      dragSourceCells = [];
+      dragPreviewCells = [];
+      refreshCellTexts();
+      applySelectionStyles();
+
+      if (sameSelection(selectedCells, new Set(tasks[currentTaskIndex].target))) {
+        status('Bloc déplacé. Vérifiez maintenant votre réponse.', true);
+      } else {
+        status('Bloc déplacé, mais pas encore au bon endroit.', false);
+      }
+    }
+
+    function selectRow(row) {
+      selectedCells = new Set(rowCells(row));
+      anchorCell = cols[0] + row;
+      lastHeaderSelection = 'ROW:' + row;
+      applySelectionStyles();
+    }
+
+    function selectColumn(col) {
+      selectedCells = new Set(colCells(col));
+      anchorCell = col + rows[0];
+      lastHeaderSelection = 'COL:' + col;
+      applySelectionStyles();
+    }
+
+    function applySelectionStyles() {
+      document.querySelectorAll('.cell').forEach(cell => {
+        const ref = cell.dataset.ref;
+        cell.classList.remove('selected', 'anchor', 'highlight', 'wrong', 'block-origin', 'block-target', 'drag-preview');
+        if (selectedCells.has(ref)) cell.classList.add('selected');
+        if (anchorCell === ref) cell.classList.add('anchor');
+        if (dragPreviewCells.includes(ref)) cell.classList.add('drag-preview');
+      });
+
+      const task = tasks[currentTaskIndex];
+      if (task.type === 'move-block') {
+        task.source.forEach(ref => {
+          const el = document.querySelector('.cell[data-ref="' + ref + '"]');
+          if (el && cellContents[ref]) el.classList.add('block-origin');
+        });
+        task.target.forEach(ref => {
+          const el = document.querySelector('.cell[data-ref="' + ref + '"]');
+          if (el) el.classList.add('block-target');
+        });
+      }
+    }
+
+    function sameSelection(a, b) {
+      return Array.from(a).sort().join('|') === Array.from(b).sort().join('|');
+    }
+
+    function sameContentsOnCells(cells, expectedMap) {
+      return cells.every(ref => (cellContents[ref] || '') === (expectedMap[ref] || ''));
+    }
+
+    function showExpectedHint(task) {
+      document.querySelectorAll('.cell').forEach(cell => cell.classList.remove('highlight', 'wrong'));
+      const expectedSet = new Set(task.expected);
+
+      document.querySelectorAll('.cell').forEach(cell => {
+        const ref = cell.dataset.ref;
+        if (expectedSet.has(ref) && !selectedCells.has(ref)) cell.classList.add('highlight');
+        if (!expectedSet.has(ref) && selectedCells.has(ref)) cell.classList.add('wrong');
+      });
+    }
+
+    function status(message, ok) {
+      statusBox.textContent = message;
+      statusBox.className = 'status ' + (ok ? 'ok' : 'bad');
+      topFeedback.style.display = 'flex';
+      topFeedback.textContent = message;
+      topFeedback.className = 'status ' + (ok ? 'ok' : 'bad');
+    }
+
+    function checkTask() {
+      const task = tasks[currentTaskIndex];
+      let ok = false;
+
+      if (task.type === 'row' || task.type === 'col') {
+        ok = lastHeaderSelection === task.expected[0];
+      } else if (task.type === 'move-block') {
+        const expectedContents = { E2: 'Nom', F2: 'Ville', E3: 'Lina', F3: 'Lyon' };
+        ok = sameSelection(selectedCells, new Set(task.expected)) && sameContentsOnCells(task.expected, expectedContents);
+      } else {
+        ok = sameSelection(selectedCells, new Set(task.expected));
+      }
+
+      if (ok) {
+        taskValidated = true;
+        nextTaskBtn.disabled = false;
+        status('Bonne réponse. La mission est validée.', true);
+        if (currentTaskIndex === tasks.length - 1) {
+          document.getElementById('endChoice').style.display = 'block';
+        }
+      } else {
+        status('Ce n\'est pas encore la bonne action. Réessayez.', false);
+        if (task.type !== 'row' && task.type !== 'col') showExpectedHint(task);
+      }
+    }
+
+    function resetGrid() {
+      selectedCells = new Set();
+      anchorCell = null;
+      nameBox.textContent = 'A1';
+      lastHeaderSelection = null;
+      isBlockDragging = false;
+      dragSourceCells = [];
+      dragPreviewCells = [];
+      setupTaskContents();
+      refreshCellTexts();
+
+      document.querySelectorAll('.cell').forEach(cell => {
+        cell.classList.remove('selected', 'anchor', 'highlight', 'wrong', 'drag-preview');
+      });
+
+      applySelectionStyles();
+      statusBox.textContent = 'La grille a été réinitialisée.';
+      statusBox.className = 'status';
+      topFeedback.style.display = 'none';
+      topFeedback.textContent = '';
+      topFeedback.className = 'status';
+      document.getElementById('endChoice').style.display = 'none';
+      setSimMode(tasks[currentTaskIndex].forcedMode || 'normal');
+    }
+
+    function generateTaskContent() {
+      const task = tasks[currentTaskIndex];
+
+      if (task.type === 'single') {
+        const cell = randomCell();
+        task.expected = [cell];
+        task.text = 'Cliquez sur la cellule ' + cell + '.';
+      } else if (task.type === 'range') {
+        let start = randomCell();
+        let end = randomCell();
+        while (start === end) end = randomCell();
+        task.expected = rangeCells(start, end);
+        task.text = 'Maintenez le clic gauche de ' + start + ' puis glissez jusqu\'à ' + end + ' pour sélectionner le bloc.';
+      } else if (task.type === 'ctrl') {
+        const c1 = randomCell();
+        let c2 = randomCell();
+        while (c2 === c1) c2 = randomCell();
+        task.expected = [c1, c2].sort();
+        task.text = 'Sélectionnez la cellule ' + c1 + ' puis ajoutez la cellule ' + c2 + ' avec Ctrl + clic.';
+      } else if (task.type === 'shift') {
+        let c1 = randomCell();
+        let c2 = randomCell();
+        while (c2 === c1) c2 = randomCell();
+        task.expected = rangeCells(c1, c2);
+        task.text = 'Cliquez sur ' + c1 + ' puis utilisez Shift + clic sur ' + c2 + ' pour sélectionner la plage.';
+      } else if (task.type === 'row') {
+        const r = rows[Math.floor(Math.random() * rows.length)];
+        task.expected = ['ROW:' + r];
+        task.text = 'Sélectionnez la ligne ' + r + ' entière en cliquant sur son numéro.';
+      } else if (task.type === 'col') {
+        const c = cols[Math.floor(Math.random() * cols.length)];
+        task.expected = ['COL:' + c];
+        task.text = 'Sélectionnez la colonne ' + c + ' entière en cliquant sur sa lettre.';
+      }
+    }
+
+    function loadTask() {
+      taskValidated = false;
+      nextTaskBtn.disabled = true;
+      generateTaskContent();
+
+      const task = tasks[currentTaskIndex];
+      document.getElementById('taskNumber').textContent = currentTaskIndex + 1;
+      document.getElementById('taskTotal').textContent = tasks.length;
+      document.getElementById('taskText').textContent = task.text;
+
+      resetGrid();
+    }
+
+    function nextTask() {
+      if (!taskValidated) {
+        status('Vous devez valider la mission avant de passer à la suivante.', false);
+        return;
+      }
+      currentTaskIndex = (currentTaskIndex + 1) % tasks.length;
+      loadTask();
+    }
+
+    function restartWorkshop() {
+      currentTaskIndex = 0;
+      loadTask();
+    }
+
+    function showMoveHelp() {
+      if (tasks[currentTaskIndex].type === 'move-block') {
+        status('Mission 7 : sélectionnez B6:C7, puis cliquez à nouveau sur le bloc sélectionné et faites-le glisser jusqu\'à E2:F3.', true);
+      } else {
+        status('Cette aide est surtout utile pour la mission 7.', true);
+      }
+    }
+
+    document.addEventListener('mouseup', event => {
+      if (isBlockDragging) {
+        const cell = event.target.closest('.cell');
+        if (cell) {
+          finishBlockDrag(cell.dataset.ref);
+        } else {
+          isBlockDragging = false;
+          dragSourceCells = [];
+          dragPreviewCells = [];
+          applySelectionStyles();
+        }
+      }
+      isMouseDown = false;
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Control') {
+        keyboardCtrl = true;
+        modeText.textContent = 'Ctrl + clic clavier';
+      }
+      if (event.key === 'Shift') {
+        keyboardShift = true;
+        modeText.textContent = 'Shift + clic clavier';
+      }
+    });
+
+    document.addEventListener('keyup', event => {
+      if (event.key === 'Control') keyboardCtrl = false;
+      if (event.key === 'Shift') keyboardShift = false;
+
+      if (!keyboardCtrl && !keyboardShift) {
+        const labels = { normal: 'Clic simple', ctrl: 'Ctrl + clic', shift: 'Shift + clic' };
+        modeText.textContent = labels[simMode] || 'Clic simple';
+      }
+    });
+
+    buildSheet();
+    loadTask();
+  </script>
+</body>
+</html>

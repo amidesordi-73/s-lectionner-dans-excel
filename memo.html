@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-site Excel - Mémo</title>
+  <style>
+    :root {
+      --bleu: #1f5f8b;
+      --bleu-clair: #eaf4fb;
+      --vert: #2e8b57;
+      --orange: #f39c12;
+      --rouge: #c0392b;
+      --gris: #5f6b76;
+      --fond: #f5f7fa;
+      --blanc: #ffffff;
+      --bordure: #d9e1e8;
+      --ombre: 0 10px 25px rgba(0,0,0,0.08);
+      --rayon: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fond);
+      color: #1f2933;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--bleu), #2d7fb8);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--ombre);
+    }
+
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; font-size: 1.05rem; }
+
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .panel {
+      background: var(--blanc);
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 22px;
+      margin-bottom: 22px;
+      border: 1px solid var(--bordure);
+    }
+
+    .small-btn,
+    .action-btn {
+      padding: 10px 14px;
+      border: 1px solid #d3e1ec;
+      font-weight: bold;
+      border-radius: 14px;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .small-btn {
+      background: #edf3f8;
+      color: var(--bleu);
+    }
+
+    .action-btn {
+      background: var(--bleu);
+      color: white;
+      border-color: var(--bleu);
+    }
+
+    .small-btn:hover,
+    .action-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.96;
+    }
+
+    .small-btn:disabled,
+    .action-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    h2 { color: var(--bleu); margin-top: 0; }
+
+    .consigne {
+      background: #f8fbfd;
+      border-left: 6px solid var(--bleu);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .demo-status {
+      font-weight: bold;
+      color: var(--bleu);
+      padding: 8px 12px;
+      background: #f4f8fb;
+      border: 1px solid #d6e4ef;
+      border-radius: 12px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .side-card {
+      border: 1px solid var(--bordure);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fbfcfe;
+    }
+
+    .memo-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, outline 0.2s ease;
+      cursor: default;
+      min-height: 255px;
+    }
+
+    .memo-card:hover,
+    .memo-card.demo-playing {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(31,95,139,0.12);
+    }
+
+    .memo-card.demo-playing {
+      outline: 3px solid rgba(31,95,139,0.22);
+      outline-offset: -2px;
+    }
+
+    .memo-anim {
+      margin-top: 10px;
+      border: 1px solid #d8e4ee;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f8fbfd, #eef5ee);
+      position: relative;
+      overflow: hidden;
+      padding: 10px 10px 56px 10px;
+      min-height: 178px;
+    }
+
+    .mini-top-letters {
+      position: absolute;
+      left: 44px;
+      top: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 30px);
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .mini-left-numbers {
+      position: absolute;
+      left: 12px;
+      top: 28px;
+      display: grid;
+      grid-template-rows: repeat(4, 22px);
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .mini-head {
+      width: 30px;
+      height: 16px;
+      font-size: 0.68rem;
+      font-weight: bold;
+      color: #52606d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-left-numbers .mini-head {
+      width: 24px;
+      height: 22px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 30px);
+      grid-template-rows: repeat(4, 22px);
+      gap: 4px;
+      width: max-content;
+      position: absolute;
+      left: 44px;
+      top: 28px;
+      z-index: 2;
+    }
+
+    .mini-cell {
+      width: 30px;
+      height: 22px;
+      background: white;
+      border: 1px solid #cfd8dc;
+      border-radius: 4px;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mini-cell.sel {
+      background: #d7f0de;
+      border-color: #2e8b57;
+    }
+
+    .mini-label {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      color: #1f5f8b;
+      font-weight: bold;
+      background: rgba(255,255,255,0.97);
+      border: 1px solid #d8e4ee;
+      border-radius: 8px;
+      padding: 6px 8px;
+      z-index: 1;
+    }
+
+    .mouse {
+      position: absolute;
+      width: 24px;
+      height: 34px;
+      left: 8px;
+      top: 10px;
+      z-index: 3;
+      opacity: 0;
+      transform: translate(0,0);
+    }
+
+    .mouse-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f4f8 100%);
+      border: 2px solid #5f6b76;
+      border-radius: 12px 12px 16px 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .mouse-line {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 2px;
+      height: 10px;
+      background: #5f6b76;
+      transform: translateX(-50%);
+    }
+
+    .mouse-wheel {
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      width: 4px;
+      height: 6px;
+      border-radius: 4px;
+      background: #5f6b76;
+      transform: translateX(-50%);
+    }
+
+    .mouse-click {
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 9px;
+      height: 10px;
+      border-radius: 8px 0 0 0;
+      background: rgba(31,95,139,0);
+    }
+
+    .click-ring {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #f39c12;
+      border-radius: 50%;
+      left: 5px;
+      top: 9px;
+      opacity: 0;
+      transform: scale(0.3);
+    }
+
+    .spark {
+      position: absolute;
+      left: 8px;
+      top: 12px;
+      width: 6px;
+      height: 6px;
+      opacity: 0;
+    }
+
+    .spark::before,
+    .spark::after {
+      content: "";
+      position: absolute;
+      background: #f39c12;
+      border-radius: 2px;
+    }
+
+    .spark::before {
+      width: 2px;
+      height: 8px;
+      left: 2px;
+      top: -1px;
+    }
+
+    .spark::after {
+      width: 8px;
+      height: 2px;
+      left: -1px;
+      top: 2px;
+    }
+
+    .keycap {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      min-width: 42px;
+      text-align: center;
+      background: #1f5f8b;
+      color: white;
+      font-size: 0.78rem;
+      font-weight: bold;
+      border-radius: 8px;
+      padding: 6px 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+      opacity: 0;
+      transform: translateY(-8px);
+      z-index: 3;
+    }
+
+    .shift-key,
+    .ctrl-key {
+      right: 10px;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-click .mouse,
+    .memo-card:is(:hover, .demo-playing) .anim-drag .mouse,
+    .memo-card:is(:hover, .demo-playing) .anim-ctrl .mouse,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .mouse,
+    .memo-card:is(:hover, .demo-playing) .anim-row .mouse,
+    .memo-card:is(:hover, .demo-playing) .anim-col .mouse,
+    .memo-card:is(:hover, .demo-playing) .anim-move .mouse {
+      opacity: 1;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-click .mouse { animation: mouseClick 3.2s ease forwards; }
+    .memo-card:is(:hover, .demo-playing) .anim-drag .mouse { animation: mouseDrag 3.6s ease forwards; }
+    .memo-card:is(:hover, .demo-playing) .anim-ctrl .mouse { animation: mouseCtrl 3.6s ease forwards; }
+    .memo-card:is(:hover, .demo-playing) .anim-shift .mouse { animation: mouseShift 3.6s ease forwards; }
+    .memo-card:is(:hover, .demo-playing) .anim-row .mouse { animation: mouseRow 3.2s ease forwards; }
+    .memo-card:is(:hover, .demo-playing) .anim-col .mouse { animation: mouseCol 3.2s ease forwards; }
+    .memo-card:is(:hover, .demo-playing) .anim-move .mouse { animation: mouseMove 4s ease forwards; }
+
+    .memo-card:is(:hover, .demo-playing) .anim-click .click-ring,
+    .memo-card:is(:hover, .demo-playing) .anim-drag .click-ring,
+    .memo-card:is(:hover, .demo-playing) .anim-ctrl .click-ring,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .click-ring,
+    .memo-card:is(:hover, .demo-playing) .anim-row .click-ring,
+    .memo-card:is(:hover, .demo-playing) .anim-col .click-ring,
+    .memo-card:is(:hover, .demo-playing) .anim-move .click-ring {
+      animation: clickPulse 3.2s ease forwards;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-click .spark,
+    .memo-card:is(:hover, .demo-playing) .anim-drag .spark,
+    .memo-card:is(:hover, .demo-playing) .anim-ctrl .spark,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .spark,
+    .memo-card:is(:hover, .demo-playing) .anim-row .spark,
+    .memo-card:is(:hover, .demo-playing) .anim-col .spark,
+    .memo-card:is(:hover, .demo-playing) .anim-move .spark {
+      animation: sparkFlash 3.2s ease forwards;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-ctrl .ctrl-key,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .shift-key {
+      animation: keyAppear 3.6s ease forwards;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-click .mini-cell.c1,
+    .memo-card:is(:hover, .demo-playing) .anim-row .mini-cell.r1,
+    .memo-card:is(:hover, .demo-playing) .anim-row .mini-cell.r2,
+    .memo-card:is(:hover, .demo-playing) .anim-row .mini-cell.r3,
+    .memo-card:is(:hover, .demo-playing) .anim-row .mini-cell.r4,
+    .memo-card:is(:hover, .demo-playing) .anim-col .mini-cell.col2a,
+    .memo-card:is(:hover, .demo-playing) .anim-col .mini-cell.col2b,
+    .memo-card:is(:hover, .demo-playing) .anim-col .mini-cell.col2c,
+    .memo-card:is(:hover, .demo-playing) .anim-col .mini-cell.col2d,
+    .memo-card:is(:hover, .demo-playing) .anim-visual .mini-cell.sel {
+      animation: cellGlow 3.2s ease forwards;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-drag .mini-cell.drag1,
+    .memo-card:is(:hover, .demo-playing) .anim-drag .mini-cell.drag2,
+    .memo-card:is(:hover, .demo-playing) .anim-drag .mini-cell.drag3,
+    .memo-card:is(:hover, .demo-playing) .anim-drag .mini-cell.drag4,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .mini-cell.shift1,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .mini-cell.shift2,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .mini-cell.shift3,
+    .memo-card:is(:hover, .demo-playing) .anim-shift .mini-cell.shift4,
+    .memo-card:is(:hover, .demo-playing) .anim-move .mini-cell.moveTarget1,
+    .memo-card:is(:hover, .demo-playing) .anim-move .mini-cell.moveTarget2,
+    .memo-card:is(:hover, .demo-playing) .anim-move .mini-cell.moveTarget3,
+    .memo-card:is(:hover, .demo-playing) .anim-move .mini-cell.moveTarget4 {
+      animation: cellGlow 3.6s ease forwards;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-ctrl .mini-cell.ctrlA,
+    .memo-card:is(:hover, .demo-playing) .anim-ctrl .mini-cell.ctrlB {
+      animation: cellGlowSeparate 3.6s ease forwards;
+    }
+
+    .memo-card:is(:hover, .demo-playing) .anim-move .mini-cell.sel {
+      animation: sourceStayGreen 4s ease forwards;
+    }
+
+    @keyframes mouseClick {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      12%  { opacity: 1; }
+      45%  { transform: translate(56px, 40px); opacity: 1; }
+      100% { transform: translate(56px, 40px); opacity: 1; }
+    }
+
+    @keyframes mouseDrag {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      12%  { opacity: 1; }
+      28%  { transform: translate(56px, 40px); }
+      82%  { transform: translate(90px, 66px); opacity: 1; }
+      100% { transform: translate(90px, 66px); opacity: 1; }
+    }
+
+    @keyframes mouseCtrl {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      12%  { opacity: 1; }
+      32%  { transform: translate(25px, 18px); }
+      76%  { transform: translate(118px, 40px); opacity: 1; }
+      100% { transform: translate(118px, 40px); opacity: 1; }
+    }
+
+    @keyframes mouseShift {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      12%  { opacity: 1; }
+      28%  { transform: translate(56px, 18px); }
+      82%  { transform: translate(56px, 94px); opacity: 1; }
+      100% { transform: translate(56px, 94px); opacity: 1; }
+    }
+
+    @keyframes mouseRow {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      12%  { opacity: 1; }
+      65%  { transform: translate(0px, 42px); opacity: 1; }
+      100% { transform: translate(0px, 42px); opacity: 1; }
+    }
+
+    @keyframes mouseCol {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      12%  { opacity: 1; }
+      65%  { transform: translate(58px, 0px); opacity: 1; }
+      100% { transform: translate(58px, 0px); opacity: 1; }
+    }
+
+    @keyframes mouseMove {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      10%  { opacity: 1; }
+      28%  { transform: translate(56px, 68px); }
+      80%  { transform: translate(92px, 10px); opacity: 1; }
+      100% { transform: translate(92px, 10px); opacity: 1; }
+    }
+
+    @keyframes clickPulse {
+      0%, 20%, 100% { opacity: 0; transform: scale(0.3); }
+      24%, 30% { opacity: 1; transform: scale(1.25); }
+      32% { opacity: 0; transform: scale(1.5); }
+    }
+
+    @keyframes sparkFlash {
+      0%, 21%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+      25%, 30% { opacity: 1; transform: scale(1) rotate(20deg); }
+      34% { opacity: 0; transform: scale(1.3) rotate(35deg); }
+    }
+
+    @keyframes keyAppear {
+      0%, 100% { opacity: 0; transform: translateY(-8px); }
+      10%, 82% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cellGlow {
+      0%, 25% {
+        background: white;
+        border-color: #cfd8dc;
+        box-shadow: none;
+      }
+      45%, 100% {
+        background: #d7f0de;
+        border-color: #2e8b57;
+        box-shadow: inset 0 0 0 1px #2e8b57;
+      }
+    }
+
+    @keyframes cellGlowSeparate {
+      0%, 20% {
+        background: white;
+        border-color: #cfd8dc;
+        box-shadow: none;
+      }
+      30%, 45% {
+        background: #d7f0de;
+        border-color: #2e8b57;
+        box-shadow: inset 0 0 0 1px #2e8b57;
+      }
+      55%, 70% {
+        background: white;
+        border-color: #cfd8dc;
+        box-shadow: none;
+      }
+      78%, 100% {
+        background: #d7f0de;
+        border-color: #2e8b57;
+        box-shadow: inset 0 0 0 1px #2e8b57;
+      }
+    }
+
+    @keyframes sourceStayGreen {
+      0%, 70% {
+        background: #d7f0de;
+        border-color: #2e8b57;
+        box-shadow: inset 0 0 0 1px #2e8b57;
+      }
+      100% {
+        background: #d7f0de;
+        border-color: #2e8b57;
+        box-shadow: inset 0 0 0 1px #2e8b57;
+      }
+    }
+
+    footer {
+      text-align: center;
+      color: var(--gris);
+      padding: 18px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Excel - Mémo récapitulatif</h1>
+    <p>Repères visuels et gestes essentiels</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="action-row" style="margin-top:0;margin-bottom:16px;">
+        <a class="small-btn" href="index.html">← Retour à l'accueil</a>
+        <button class="action-btn" id="startDemoBtn" type="button">Lancer la démo</button>
+        <button class="small-btn" id="stopDemoBtn" type="button">Arrêter la démo</button>
+        <div class="demo-status" id="demoStatus">Démo arrêtée</div>
+      </div>
+
+      <h2>Mémo récapitulatif</h2>
+      <div class="consigne">
+        Passez la souris sur un mémo pour lancer une démonstration animée plus réaliste, ou utilisez le mode automatique pour la projection en classe.
+      </div>
+
+      <div class="menu-grid" id="memoGrid">
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-click">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell c1"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="mouse">
+              <div class="mouse-body"></div>
+              <div class="mouse-line"></div>
+              <div class="mouse-wheel"></div>
+              <div class="mouse-click"></div>
+              <div class="click-ring"></div>
+              <div class="spark"></div>
+            </div>
+
+            <div class="mini-label">1 clic gauche sur une cellule</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Clic gauche</h3>
+          <p>Sélectionne une cellule.</p>
+        </div>
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-drag">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell drag1"></div><div class="mini-cell drag2"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell drag3"></div><div class="mini-cell drag4"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="mouse">
+              <div class="mouse-body"></div>
+              <div class="mouse-line"></div>
+              <div class="mouse-wheel"></div>
+              <div class="mouse-click"></div>
+              <div class="click-ring"></div>
+              <div class="spark"></div>
+            </div>
+
+            <div class="mini-label">cliquer-glisser pour former un bloc</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Cliquer-glisser</h3>
+          <p>Sélectionne plusieurs cellules adjacentes.</p>
+        </div>
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-ctrl">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell ctrlA"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell ctrlB"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="keycap ctrl-key">Ctrl</div>
+
+            <div class="mouse">
+              <div class="mouse-body"></div>
+              <div class="mouse-line"></div>
+              <div class="mouse-wheel"></div>
+              <div class="mouse-click"></div>
+              <div class="click-ring"></div>
+              <div class="spark"></div>
+            </div>
+
+            <div class="mini-label">ajouter une cellule séparée</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Ctrl + clic</h3>
+          <p>Ajoute une ou plusieurs cellules séparées à la sélection.</p>
+        </div>
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-shift">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell"></div><div class="mini-cell shift1"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell shift2"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell shift3"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell shift4"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="keycap shift-key">Shift</div>
+
+            <div class="mouse">
+              <div class="mouse-body"></div>
+              <div class="mouse-line"></div>
+              <div class="mouse-wheel"></div>
+              <div class="mouse-click"></div>
+              <div class="click-ring"></div>
+              <div class="spark"></div>
+            </div>
+
+            <div class="mini-label">sélection continue entre 2 cellules</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Shift + clic</h3>
+          <p>Sélectionne toute la plage entre la première cellule et la seconde.</p>
+        </div>
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-row">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell r1"></div><div class="mini-cell r2"></div><div class="mini-cell r3"></div><div class="mini-cell r4"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="mouse">
+              <div class="mouse-body"></div>
+              <div class="mouse-line"></div>
+              <div class="mouse-wheel"></div>
+              <div class="mouse-click"></div>
+              <div class="click-ring"></div>
+              <div class="spark"></div>
+            </div>
+
+            <div class="mini-label">clic sur le numéro de ligne</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Numéro de ligne</h3>
+          <p>Sélectionne la ligne entière.</p>
+        </div>
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-col">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell"></div><div class="mini-cell col2a"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell col2b"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell col2c"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell col2d"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="mouse">
+              <div class="mouse-body"></div>
+              <div class="mouse-line"></div>
+              <div class="mouse-wheel"></div>
+              <div class="mouse-click"></div>
+              <div class="click-ring"></div>
+              <div class="spark"></div>
+            </div>
+
+            <div class="mini-label">clic sur la lettre de colonne</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Lettre de colonne</h3>
+          <p>Sélectionne la colonne entière.</p>
+        </div>
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-move">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell moveTarget1"></div><div class="mini-cell moveTarget2"></div>
+              <div class="mini-cell moveTarget3"></div><div class="mini-cell moveTarget4"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell sel"></div><div class="mini-cell sel"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell sel"></div><div class="mini-cell sel"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="mouse">
+              <div class="mouse-body"></div>
+              <div class="mouse-line"></div>
+              <div class="mouse-wheel"></div>
+              <div class="mouse-click"></div>
+              <div class="click-ring"></div>
+              <div class="spark"></div>
+            </div>
+
+            <div class="mini-label">sélectionner puis faire glisser le bloc</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Déplacer un bloc</h3>
+          <p>Sélectionner le bloc, puis cliquer-glisser vers la nouvelle zone.</p>
+        </div>
+
+        <div class="side-card memo-card">
+          <div class="memo-anim anim-visual">
+            <div class="mini-top-letters">
+              <div class="mini-head">A</div><div class="mini-head">B</div><div class="mini-head">C</div><div class="mini-head">D</div>
+            </div>
+            <div class="mini-left-numbers">
+              <div class="mini-head">1</div><div class="mini-head">2</div><div class="mini-head">3</div><div class="mini-head">4</div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell sel"></div><div class="mini-cell sel"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell sel"></div><div class="mini-cell sel"></div><div class="mini-cell"></div>
+              <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+            </div>
+
+            <div class="mini-label">zone verte = sélection active</div>
+          </div>
+          <h3 style="margin:12px 0 6px;color:var(--bleu);">Repère visuel</h3>
+          <p>La zone sélectionnée apparaît encadrée et surlignée.</p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Mini-site d'entraînement Excel - Sélection des cellules et déplacements
+  </footer>
+
+  <script>
+    const demoCards = Array.from(document.querySelectorAll('.memo-card'));
+    const startDemoBtn = document.getElementById('startDemoBtn');
+    const stopDemoBtn = document.getElementById('stopDemoBtn');
+    const demoStatus = document.getElementById('demoStatus');
+
+    let demoTimer = null;
+    let demoIndex = 0;
+    let demoRunning = false;
+    const demoDuration = 4300;
+
+    function clearDemoState() {
+      demoCards.forEach(card => card.classList.remove('demo-playing'));
+    }
+
+    function playDemoCard(index) {
+      clearDemoState();
+      const card = demoCards[index];
+      if (!card) return;
+      card.classList.add('demo-playing');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      const title = card.querySelector('h3')?.textContent || 'Démo';
+      demoStatus.textContent = 'Démo en cours : ' + title;
+    }
+
+    function nextDemoCard() {
+      if (!demoRunning) return;
+      playDemoCard(demoIndex);
+      demoIndex = (demoIndex + 1) % demoCards.length;
+      demoTimer = setTimeout(nextDemoCard, demoDuration);
+    }
+
+    function startDemo() {
+      if (demoRunning) return;
+      demoRunning = true;
+      demoIndex = 0;
+      startDemoBtn.disabled = true;
+      stopDemoBtn.disabled = false;
+      nextDemoCard();
+    }
+
+    function stopDemo() {
+      demoRunning = false;
+      clearTimeout(demoTimer);
+      clearDemoState();
+      startDemoBtn.disabled = false;
+      stopDemoBtn.disabled = true;
+      demoStatus.textContent = 'Démo arrêtée';
+    }
+
+    startDemoBtn.addEventListener('click', startDemo);
+    stopDemoBtn.addEventListener('click', stopDemo);
+
+    stopDemoBtn.disabled = true;
+  </script>
+</body>
+</html>

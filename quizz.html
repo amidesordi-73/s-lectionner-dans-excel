@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-site Excel - Quiz</title>
+  <style>
+    :root {
+      --bleu: #1f5f8b;
+      --bleu-clair: #eaf4fb;
+      --vert: #2e8b57;
+      --orange: #f39c12;
+      --rouge: #c0392b;
+      --gris: #5f6b76;
+      --fond: #f5f7fa;
+      --blanc: #ffffff;
+      --bordure: #d9e1e8;
+      --ombre: 0 10px 25px rgba(0,0,0,0.08);
+      --rayon: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fond);
+      color: #1f2933;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--bleu), #2d7fb8);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--ombre);
+    }
+
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; font-size: 1.05rem; }
+
+    main {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .panel {
+      background: var(--blanc);
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 22px;
+      margin-bottom: 22px;
+      border: 1px solid var(--bordure);
+    }
+
+    .small-btn, .action-btn, .option-btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .small-btn:hover, .action-btn:hover, .option-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.96;
+    }
+
+    .small-btn {
+      background: #edf3f8;
+      color: var(--bleu);
+      padding: 10px 14px;
+      border: 1px solid #d3e1ec;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .action-btn {
+      background: var(--bleu);
+      color: white;
+      padding: 12px 16px;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .small-btn[disabled], .action-btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    h2 { color: var(--bleu); margin-top: 0; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .quiz-box {
+      background: #f8fbfd;
+      border: 1px solid var(--bordure);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .option-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px;
+      border: 1px solid #d5dee6;
+      border-radius: 12px;
+      background: white;
+      font-size: 1rem;
+    }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: bold;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      background: #f3f6f9;
+      border: 1px solid var(--bordure);
+      margin-top: 16px;
+    }
+
+    .status.ok { background: #e6f5ea; color: #1f6a3d; border-color: #b8dec4; }
+    .status.bad { background: #fdecec; color: #a93226; border-color: #f0c7c2; }
+
+    .score-box {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--bleu);
+      margin-top: 18px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--gris);
+      padding: 18px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Excel - Quiz de vérification</h1>
+    <p>Vérifier la compréhension des gestes essentiels</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="action-row" style="margin-top:0;margin-bottom:16px;">
+        <a class="small-btn" href="index.html">← Retour à l'accueil</a>
+      </div>
+
+      <h2>Quiz de vérification</h2>
+
+      <div class="quiz-box">
+        <div id="quizQuestion">
+          <strong>Question 1 :</strong> Quelle action permet d'ajouter une cellule non adjacente à une sélection déjà existante ?
+        </div>
+
+        <div id="quizOptions" class="option-list"></div>
+
+        <div id="quizFeedback" class="status">Choisissez une réponse.</div>
+
+        <div class="action-row">
+          <button id="nextQuizBtn" class="small-btn" onclick="nextQuizQuestion()">Question suivante</button>
+          <button class="small-btn" onclick="restartQuiz()">Recommencer le quiz</button>
+        </div>
+
+        <div id="quizScore" class="score-box"></div>
+
+        <div id="quizEndChoice" class="panel" style="display:none; margin-top:15px; border:2px solid #1f5f8b;">
+          <p style="font-weight:bold; color:#1f5f8b;">
+            Quiz terminé. Voulez-vous recommencer, aller au mémo ou revenir à l'accueil ?
+          </p>
+          <div class="action-row">
+            <button class="small-btn" onclick="restartQuiz()">Recommencer le quiz</button>
+            <a class="small-btn" href="memo.html">Aller au mémo</a>
+            <a class="action-btn" href="index.html">Retour à l'accueil</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Mini-site d'entraînement Excel - Sélection des cellules et déplacements
+  </footer>
+
+  <script>
+    const nextQuizBtn = document.getElementById('nextQuizBtn');
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let answeredQuestions = 0;
+
+    const quizData = [
+      {
+        q: 'Quelle action permet d\'ajouter une cellule non adjacente à une sélection déjà existante ?',
+        options: ['Ctrl + clic', 'Shift + clic', 'Double-clic', 'Clic droit'],
+        answer: 'Ctrl + clic',
+        explanation: 'Ctrl + clic permet d’ajouter des cellules séparées à une sélection.'
+      },
+      {
+        q: 'Que fait Shift + clic après avoir sélectionné une première cellule ?',
+        options: ['Il annule la sélection', 'Il sélectionne toute la plage entre deux cellules', 'Il copie la cellule', 'Il ouvre un menu'],
+        answer: 'Il sélectionne toute la plage entre deux cellules',
+        explanation: 'Shift permet de sélectionner une zone continue entre deux cellules.'
+      },
+      {
+        q: 'Comment sélectionner toute une ligne ?',
+        options: ['Cliquer sur une cellule', 'Cliquer sur le numéro de ligne', 'Utiliser Ctrl', 'Faire un clic droit'],
+        answer: 'Cliquer sur le numéro de ligne',
+        explanation: 'Le numéro de ligne sélectionne toute la ligne.'
+      },
+      {
+        q: 'Comment sélectionner toute une colonne ?',
+        options: ['Cliquer sur une cellule', 'Cliquer sur la lettre de colonne', 'Utiliser Shift', 'Faire glisser la souris'],
+        answer: 'Cliquer sur la lettre de colonne',
+        explanation: 'La lettre de colonne permet de sélectionner toute la colonne.'
+      },
+      {
+        q: 'Quel geste permet de sélectionner plusieurs cellules adjacentes ?',
+        options: ['Ctrl + clic', 'Cliquer-glisser', 'Double-clic', 'Entrée'],
+        answer: 'Cliquer-glisser',
+        explanation: 'On clique puis on fait glisser pour sélectionner un bloc.'
+      }
+    ];
+
+    function renderQuiz() {
+      if (answeredQuestions >= quizData.length) return;
+
+      const item = quizData[quizIndex];
+      document.getElementById('quizQuestion').innerHTML =
+        '<strong>Question ' + (quizIndex + 1) + ' :</strong> ' + item.q;
+
+      const optionsBox = document.getElementById('quizOptions');
+      optionsBox.innerHTML = '';
+
+      item.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => answerQuiz(opt);
+        optionsBox.appendChild(btn);
+      });
+
+      document.getElementById('quizFeedback').textContent = 'Choisissez une réponse.';
+      document.getElementById('quizFeedback').className = 'status';
+      nextQuizBtn.disabled = true;
+      updateQuizScore();
+    }
+
+    function answerQuiz(choice) {
+      const item = quizData[quizIndex];
+      const fb = document.getElementById('quizFeedback');
+
+      if (choice === item.answer) {
+        quizScore++;
+        fb.textContent = 'Bonne réponse. ' + item.explanation;
+        fb.className = 'status ok';
+      } else {
+        fb.textContent = 'Réponse incorrecte. ' + item.explanation;
+        fb.className = 'status bad';
+      }
+
+      answeredQuestions++;
+      updateQuizScore();
+      document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+
+      if (answeredQuestions === quizData.length) {
+        nextQuizBtn.disabled = true;
+        document.getElementById('quizEndChoice').style.display = 'block';
+      } else {
+        nextQuizBtn.disabled = false;
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (answeredQuestions >= quizData.length) return;
+      quizIndex++;
+      renderQuiz();
+    }
+
+    function restartQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      answeredQuestions = 0;
+      document.getElementById('quizEndChoice').style.display = 'none';
+      renderQuiz();
+    }
+
+    function updateQuizScore() {
+      document.getElementById('quizScore').textContent =
+        'Score : ' + quizScore + ' / ' + quizData.length;
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>

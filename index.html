@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-site Excel - Accueil</title>
+  <style>
+    :root {
+      --bleu: #1f5f8b;
+      --bleu-clair: #eaf4fb;
+      --vert: #2e8b57;
+      --orange: #f39c12;
+      --rouge: #c0392b;
+      --gris: #5f6b76;
+      --fond: #f5f7fa;
+      --blanc: #ffffff;
+      --bordure: #d9e1e8;
+      --ombre: 0 10px 25px rgba(0,0,0,0.08);
+      --rayon: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fond);
+      color: #1f2933;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--bleu), #2d7fb8);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--ombre);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .panel {
+      background: var(--blanc);
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 22px;
+      margin-bottom: 22px;
+      border: 1px solid var(--bordure);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .hero-card {
+      background: var(--bleu-clair);
+      border: 1px solid #c9dceb;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #d7ecfa;
+      color: var(--bleu);
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .menu-btn {
+      display: block;
+      text-decoration: none;
+      background: white;
+      color: #1f2933;
+      border: 1px solid var(--bordure);
+      box-shadow: 0 6px 14px rgba(31,95,139,0.08);
+      padding: 18px;
+      text-align: left;
+      min-height: 115px;
+      font-weight: bold;
+      border-radius: 14px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .menu-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.96;
+    }
+
+    .menu-btn span {
+      display: block;
+      color: var(--gris);
+      font-weight: normal;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    h2 {
+      color: var(--bleu);
+      margin-top: 0;
+    }
+
+    .consigne {
+      background: #f8fbfd;
+      border-left: 6px solid var(--bleu);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0 18px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--gris);
+      padding: 18px;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Excel - S'entraîner à sélectionner des cellules</h1>
+    <p>Mini-site pédagogique pour débutants en bureautique</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="hero">
+        <div>
+          <div class="badge">Entraînement progressif</div>
+          <h2>Apprendre les gestes essentiels dans Excel</h2>
+          <p>
+            Ce mini-site permet de s'entraîner à sélectionner une cellule,
+            plusieurs cellules, une ligne, une colonne, une plage continue,
+            ainsi qu'à déplacer un bloc de cellules comme dans Excel.
+          </p>
+          <div class="consigne">
+            <strong>Conseil :</strong> commencez par l'atelier puis avancez dans l'ordre.
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <h3 style="margin-top:0;color:var(--bleu);">Compétences travaillées</h3>
+          <ul>
+            <li>Cliquer sur une cellule</li>
+            <li>Cliquer puis étendre une sélection</li>
+            <li>Sélectionner un bloc de cellules</li>
+            <li>Ajouter une cellule avec Ctrl + clic</li>
+            <li>Sélectionner une plage avec Shift + clic</li>
+            <li>Sélectionner une ligne entière</li>
+            <li>Sélectionner une colonne entière</li>
+            <li>Déplacer un bloc comme dans Excel</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <a class="menu-btn" href="atelier.html">
+          1. Atelier interactif
+          <span>7 missions guidées pour s'entraîner comme dans Excel.</span>
+        </a>
+
+        <a class="menu-btn" href="quizz.html">
+          2. Quiz de vérification
+          <span>5 questions pour vérifier la compréhension des gestes.</span>
+        </a>
+
+        <a class="menu-btn" href="memo.html">
+          3. Mémo récapitulatif
+          <span>Raccourcis et repères à retenir pour les débutants.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Mini-site d'entraînement Excel - Sélection des cellules et déplacements
+  </footer>
+</body>
+</html>
